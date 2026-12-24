@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "apps.customers",
     "apps.catalog",
     "apps.jobs",
+    "apps.voice",
 ]
 
 MIDDLEWARE = [
@@ -118,3 +119,20 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_ROOT = Path(env("MEDIA_ROOT", str(BASE_DIR / "media")))
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Background jobs. Without Redis the task runs inline, which is handy for a first look.
+REDIS_URL = env("REDIS_URL")
+CELERY_BROKER_URL = REDIS_URL or "memory://"
+CELERY_TASK_ALWAYS_EAGER = not REDIS_URL
+CELERY_TASK_IGNORE_RESULT = True
+
+# Extraction: "rules" needs nothing, "llm" calls an OpenAI-compatible API.
+EXTRACTOR = env("EXTRACTOR", "rules")
+LLM_BASE_URL = env("LLM_BASE_URL")
+LLM_API_KEY = env("LLM_API_KEY")
+LLM_MODEL = env("LLM_MODEL")
+# Speech-to-text. Falls back to the LLM provider's URL and key.
+STT_BASE_URL = env("STT_BASE_URL") or LLM_BASE_URL
+STT_API_KEY = env("STT_API_KEY") or LLM_API_KEY
+STT_MODEL = env("STT_MODEL")
+MAX_AUDIO_BYTES = 10 * 1024 * 1024

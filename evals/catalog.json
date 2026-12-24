@@ -1,0 +1,21 @@
+[
+  {"sku": "VALVE-HALF", "name": "Half inch shutoff valve", "aliases": ["shutoff valve", "isolation valve", "stop valve"]},
+  {"sku": "TAP-MIX", "name": "Kitchen mixer tap", "aliases": ["mixer tap", "kitchen tap"]},
+  {"sku": "TRAP-P", "name": "P trap", "aliases": ["waste trap"]},
+  {"sku": "HOSE-FLEX", "name": "Flexible hose", "aliases": ["braided hose", "flexi hose"]},
+  {"sku": "VALVE-FILL", "name": "Toilet fill valve", "aliases": ["fill valve", "float valve"]},
+  {"sku": "RING-WAX", "name": "Wax ring", "aliases": ["wax seal"]},
+  {"sku": "BRK-20", "name": "20 amp circuit breaker", "aliases": ["circuit breaker", "breaker"]},
+  {"sku": "OUT-DUP", "name": "Duplex outlet", "aliases": ["outlet", "socket", "receptacle"]},
+  {"sku": "OUT-GFCI", "name": "GFCI outlet", "aliases": ["gfci", "gfci socket"]},
+  {"sku": "SW-LIGHT", "name": "Light switch", "aliases": ["wall switch", "switch"]},
+  {"sku": "LED-DOWN", "name": "LED downlight", "aliases": ["downlight", "led light"]},
+  {"sku": "ALARM-SMK", "name": "Smoke detector", "aliases": ["smoke alarm"]},
+  {"sku": "FIL-AIR", "name": "Air filter", "aliases": ["filter"]},
+  {"sku": "CAP-RUN", "name": "Run capacitor", "aliases": ["capacitor"]},
+  {"sku": "STAT-DIG", "name": "Digital thermostat", "aliases": ["thermostat"]},
+  {"sku": "PUMP-CON", "name": "Condensate pump", "aliases": ["drain pump"]},
+  {"sku": "CONT-24", "name": "Contactor", "aliases": []},
+  {"sku": "LAB-STD", "name": "Standard labor", "kind": "labor", "aliases": ["labour"]},
+  {"sku": "LAB-EMG", "name": "Emergency labor", "kind": "labor", "aliases": ["emergency callout"]}
+]
