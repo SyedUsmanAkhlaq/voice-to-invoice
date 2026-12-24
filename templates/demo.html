@@ -3,794 +3,407 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark light">
-  <meta name="theme-color" content="#070b16">
-  <title>Voice to invoice demo</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236d4dff'/%3E%3Cstop offset='1' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Crect x='12.5' y='6' width='7' height='12' rx='3.5' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M9 15a7 7 0 0 0 14 0M16 22v4' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <title>Voice to Invoice</title>
   <style>
     :root {
-      --bg: #070b16;
-      --ink: #eef2ff;
-      --dim: #a3aecb;
-      --faint: #6b7797;
-      --line: rgba(255, 255, 255, .1);
-      --glass: rgba(255, 255, 255, .05);
-      --glass-strong: rgba(255, 255, 255, .09);
-      --field: rgba(4, 7, 16, .6);
-      --field-line: rgba(255, 255, 255, .15);
-      --brand-a: #7c6cff;
-      --brand-b: #22d3ee;
-      --accent: linear-gradient(135deg, #6d4dff 0%, #3b5bff 55%, #2563eb 100%);
-      --accent-glow: rgba(79, 70, 229, .7);
-      --ok: #34d399;
-      --warn: #fbbf24;
-      --bad: #fb7185;
-      --info: #60a5fa;
-      --shadow: 0 30px 70px -30px rgba(0, 0, 0, .75);
-      --glow-a: rgba(109, 77, 255, .38);
-      --glow-b: rgba(34, 211, 238, .22);
-      --glow-c: rgba(236, 72, 153, .13);
-      --grid: rgba(255, 255, 255, .045);
-      --paper: #fffdf7;
-      --paper-ink: #1a2036;
-      --paper-dim: #6a7190;
-      --paper-line: #e6e0cd;
-      --head-from: #ffffff;
-      --head-via: #c7d2fe;
-      --head-to: #67e8f9;
-      --paid-from: #a5b4fc;
-      --paid-via: #67e8f9;
-      --paid-to: #86efac;
-      --ring: 0 0 0 3px rgba(124, 108, 255, .5);
+      --bg: #0b0d17; --card: #141829; --card-2: #1b2036; --line: #2a3050;
+      --text: #eef0fb; --muted: #949bbd; --accent: #7c6cff; --accent-2: #22d3ee;
+      --ok: #34d399; --warn: #fbbf24; --bad: #fb7185;
+      --grad: linear-gradient(135deg, var(--accent), var(--accent-2));
     }
-    @media (prefers-color-scheme: light) {
-      :root {
-        --bg: #f3f5fc;
-        --ink: #0f172a;
-        --dim: #475069;
-        --faint: #7a839d;
-        --line: rgba(15, 23, 42, .1);
-        --glass: rgba(255, 255, 255, .72);
-        --glass-strong: #ffffff;
-        --field: #ffffff;
-        --field-line: rgba(15, 23, 42, .18);
-        --shadow: 0 30px 60px -34px rgba(30, 41, 90, .4);
-        --glow-a: rgba(109, 77, 255, .2);
-        --glow-b: rgba(34, 211, 238, .2);
-        --glow-c: rgba(236, 72, 153, .08);
-        --grid: rgba(15, 23, 42, .05);
-        --paper: #ffffff;
-        --paper-line: #e5e7ef;
-        --head-from: #1e1b4b;
-        --head-via: #4338ca;
-        --head-to: #0e7490;
-        --paid-from: #4338ca;
-        --paid-via: #0e7490;
-        --paid-to: #15803d;
-        --ring: 0 0 0 3px rgba(91, 77, 245, .35);
-      }
-      .paper { box-shadow: 0 0 0 1px rgba(15, 23, 42, .06); }
-    }
-
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    * { box-sizing: border-box; margin: 0; }
     body {
-      margin: 0;
-      min-height: 100vh;
-      color: var(--ink);
-      font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
-      -webkit-font-smoothing: antialiased;
-      background:
-        radial-gradient(900px 520px at 10% -8%, var(--glow-a), transparent 62%),
-        radial-gradient(820px 500px at 94% 2%, var(--glow-b), transparent 60%),
-        radial-gradient(760px 520px at 50% 112%, var(--glow-c), transparent 60%),
-        var(--bg);
-      background-attachment: fixed;
-    }
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
+      font: 15px/1.55 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--text); min-height: 100vh; background: var(--bg);
       background-image:
-        linear-gradient(var(--grid) 1px, transparent 1px),
-        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-      background-size: 56px 56px;
-      -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 20%, transparent 75%);
-      mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 20%, transparent 75%);
+        radial-gradient(900px 500px at 12% -10%, rgb(124 108 255 / .28), transparent 60%),
+        radial-gradient(800px 500px at 100% 0%, rgb(34 211 238 / .16), transparent 60%);
     }
-    code, .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .9em; }
-    a { color: inherit; }
-    :focus-visible { outline: 2px solid var(--brand-b); outline-offset: 2px; }
-    .icon { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-    .container { width: min(1160px, 100% - 48px); margin-inline: auto; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 56px; }
+    [hidden] { display: none !important; }
 
-    /* Top bar */
-    .nav { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; gap: 16px; }
-    .brand { display: inline-flex; align-items: center; gap: 12px; font-weight: 700; font-size: 17px; letter-spacing: -.01em; text-decoration: none; }
-    .logo { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: #fff; font-size: 20px; background: var(--accent); box-shadow: 0 10px 26px -8px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, .3); }
-    .nav-right { display: flex; align-items: center; gap: 12px; }
-    .link { color: var(--dim); text-decoration: none; font-weight: 600; font-size: 14px; padding: 6px 10px; border-radius: 10px; }
-    .link:hover { color: var(--ink); background: var(--glass); }
-    .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 99px; font-size: 12.5px; font-weight: 600; color: var(--dim); background: var(--glass); border: 1px solid var(--line); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex: none; }
-    #conn[data-state="live"] { color: var(--ok); }
-    #conn[data-state="live"] .dot { background: var(--ok); box-shadow: 0 0 0 0 rgba(52, 211, 153, .6); animation: ping 1.8s infinite; }
-    #conn[data-state="connecting"] .dot { background: var(--warn); animation: blink 1s infinite; }
-    #conn[data-state="offline"] .dot { background: var(--bad); }
+    header { display: flex; align-items: center; gap: 12px; }
+    .logo { width: 38px; height: 38px; border-radius: 11px; background: var(--grad);
+            display: flex; align-items: center; justify-content: center; gap: 3px; }
+    .logo i { width: 3px; height: 10px; border-radius: 2px; background: #fff; }
+    .logo i:nth-child(2) { height: 20px; } .logo i:nth-child(3) { height: 14px; }
+    .brand { font-weight: 700; font-size: 17px; }
+    .status { margin-left: auto; display: flex; align-items: center; gap: 8px;
+              color: var(--muted); font-size: 13px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+    .dot.on { background: var(--ok); box-shadow: 0 0 0 4px rgb(52 211 153 / .18); }
 
-    /* Hero */
-    .hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 48px; align-items: center; padding: 22px 0 6px; }
-    .eyebrow { display: inline-flex; align-items: center; gap: 10px; }
-    h1 { margin: 18px 0 0; font-size: clamp(2.4rem, 5.6vw, 4.4rem); line-height: 1.04; letter-spacing: -.035em; font-weight: 800; background: linear-gradient(100deg, var(--head-from), var(--head-via) 55%, var(--head-to)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    h1 .paid { display: block; width: fit-content; background: linear-gradient(100deg, var(--paid-from), var(--paid-via) 50%, var(--paid-to)); -webkit-background-clip: text; background-clip: text; }
-    .lede { margin: 18px 0 0; max-width: 52ch; font-size: clamp(1rem, 1.6vw, 1.2rem); color: var(--dim); }
-    .voice { padding: 20px 22px 18px; border-radius: 26px; background: var(--glass); border: 1px solid var(--line); box-shadow: var(--shadow); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
-    .voice-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
-    .voice-top span { display: inline-flex; align-items: center; gap: 8px; }
-    .voice-top .rec { width: 9px; height: 9px; border-radius: 50%; background: var(--bad); animation: blink 1.2s infinite; }
-    .voice-flow { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13px; font-weight: 600; color: var(--dim); }
-    .voice-flow .icon { color: var(--faint); }
-    .wave { display: flex; align-items: center; gap: 4px; height: 120px; margin-top: 16px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
-    .wave i { flex: 1; max-width: 7px; height: 100%; border-radius: 99px; background: hsl(calc(250 - var(--i) * 1.5), 92%, 68%); transform: scaleY(var(--h)); animation: wave 1.5s ease-in-out infinite; }
+    .hero { padding: 34px 0 24px; }
+    h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.08; letter-spacing: -.03em; }
+    h1 span { background: var(--grad); -webkit-background-clip: text; background-clip: text;
+              color: transparent; }
+    .hero p { color: var(--muted); max-width: 560px; margin-top: 12px; font-size: 16px; }
 
-    /* Progress */
-    .steps { list-style: none; display: flex; align-items: center; margin: 30px 0 24px; padding: 14px 18px; border-radius: 18px; background: var(--glass); border: 1px solid var(--line); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-    .step { display: flex; align-items: center; gap: 10px; color: var(--faint); font-weight: 600; font-size: 14px; white-space: nowrap; }
-    .step:not(:last-child) { flex: 1; }
-    .step:not(:last-child)::after { content: ""; flex: 1; min-width: 14px; height: 2px; margin: 0 14px; border-radius: 2px; background: var(--line); transition: background .4s; }
-    .bubble { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; border: 1px solid var(--line); background: var(--glass); transition: all .3s; flex: none; }
-    .step[data-state="active"] { color: var(--ink); }
-    .step[data-state="active"] .bubble { color: #fff; border-color: transparent; background: var(--accent); box-shadow: 0 0 0 5px rgba(124, 108, 255, .22), 0 8px 20px -6px var(--accent-glow); }
-    .step[data-state="done"] { color: var(--dim); }
-    .step[data-state="done"] .bubble { color: #04251a; border-color: transparent; background: var(--ok); }
-    .step[data-state="done"]::after { background: linear-gradient(90deg, var(--ok), var(--brand-b)); }
+    .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 20px;
+             list-style: none; padding: 0; }
+    .steps li { border-top: 3px solid var(--line); padding-top: 8px; font-size: 13px;
+                color: var(--muted); transition: .3s; }
+    .steps li.done { border-color: var(--ok); color: var(--text); }
+    .steps li.now { border-color: var(--accent); color: var(--text); font-weight: 600; }
 
-    /* Layout */
-    main.grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto 1fr; grid-template-areas: "signin doc" "record doc" "events doc"; gap: 22px; align-items: start; padding-bottom: 40px; }
-    #signin-card { grid-area: signin; }
-    #record-card { grid-area: record; }
-    #events-card { grid-area: events; }
-    #doc-card { grid-area: doc; position: sticky; top: 20px; }
+    .grid { display: grid; grid-template-columns: 5fr 7fr; gap: 20px; align-items: start; }
+    .card { background: linear-gradient(180deg, var(--card-2), var(--card));
+            border: 1px solid var(--line); border-radius: 18px; padding: 22px;
+            box-shadow: 0 24px 60px -30px #000; }
+    .card + .card { margin-top: 20px; }
+    h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
+         margin-bottom: 14px; }
 
-    .card { padding: 24px; border-radius: 24px; background: var(--glass); border: 1px solid var(--line); box-shadow: var(--shadow); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
-    .card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
-    .card-head h2 { margin: 0; font-size: 18px; letter-spacing: -.01em; flex: 1; }
-    .num { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; font-weight: 700; font-size: 13px; color: #fff; background: var(--accent); }
-    .stack { display: grid; gap: 14px; }
-    label, .lbl { display: block; margin-bottom: 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--dim); }
-    input, select, textarea { width: 100%; font: inherit; color: var(--ink); background: var(--field); border: 1px solid var(--field-line); border-radius: 12px; padding: 11px 14px; transition: border-color .15s, box-shadow .15s; }
-    textarea { resize: vertical; min-height: 110px; line-height: 1.5; }
-    select { appearance: none; -webkit-appearance: none; padding-right: 38px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238b95b5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 13px center; }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--brand-a); box-shadow: var(--ring); }
-    input:disabled, select:disabled, textarea:disabled { opacity: .55; cursor: not-allowed; }
-    .hint { margin: 0; font-size: 13px; color: var(--faint); }
-    .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .chip { font: inherit; font-size: 12.5px; font-weight: 600; color: var(--dim); background: var(--glass); border: 1px solid var(--line); border-radius: 99px; padding: 4px 11px; cursor: pointer; transition: all .15s; }
-    .chip:hover { color: var(--ink); border-color: var(--brand-a); }
+    label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 6px; }
+    input, select, textarea {
+      width: 100%; font: inherit; color: var(--text); background: #0e1122;
+      border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; outline: none; }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent); box-shadow: 0 0 0 3px rgb(124 108 255 / .25); }
+    textarea { resize: vertical; min-height: 128px; }
 
-    .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 9px; font: inherit; font-weight: 650; color: var(--ink); background: var(--glass-strong); border: 1px solid var(--line); border-radius: 13px; padding: 12px 20px; cursor: pointer; transition: transform .15s, box-shadow .2s, opacity .15s; }
-    .btn:disabled { opacity: .42; cursor: not-allowed; }
-    .btn.primary, .actions .btn:not(:disabled) { color: #fff; border-color: transparent; background: var(--accent); box-shadow: 0 12px 26px -10px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, .28); }
-    .btn.primary:hover:not(:disabled), .actions .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 16px 32px -10px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, .28); }
-    .btn:active:not(:disabled) { transform: translateY(0); }
-    .btn[aria-busy="true"] { color: transparent; pointer-events: none; }
-    .btn[aria-busy="true"]::after { content: ""; position: absolute; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255, 255, 255, .35); border-top-color: #fff; animation: spin .7s linear infinite; }
-    .btn.wide { width: 100%; }
-    .who { display: none; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ok); }
-    .who.on { display: inline-flex; }
+    button { font: inherit; font-weight: 600; cursor: pointer; color: var(--text);
+             border: 1px solid var(--line); background: transparent; border-radius: 10px;
+             padding: 11px 18px; transition: .2s; }
+    button:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+    button:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+    button:disabled { opacity: .4; cursor: not-allowed; }
+    .primary { background: var(--grad); border-color: transparent; color: #070914; }
+    .wide { width: 100%; margin-top: 16px; }
 
-    /* Document card */
-    .actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 26px; }
-    .actions .btn { padding: 12px 12px; white-space: nowrap; }
-    .empty { display: grid; justify-items: center; text-align: center; gap: 6px; padding: 38px 12px 30px; }
-    .empty h3 { margin: 14px 0 0; font-size: 18px; }
-    .empty p { margin: 0; max-width: 34ch; color: var(--dim); }
-    .orb { position: relative; width: 84px; height: 84px; border-radius: 28px; display: grid; place-items: center; font-size: 34px; color: #fff; background: var(--accent); box-shadow: 0 18px 40px -14px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, .3); }
-    .orb::after { content: ""; position: absolute; inset: -10px; border-radius: 34px; border: 1px solid var(--brand-a); opacity: .5; animation: halo 2.4s ease-out infinite; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .chips button { font-size: 12.5px; font-weight: 500; padding: 5px 12px; border-radius: 99px;
+                    color: var(--muted); }
 
-    .paper { position: relative; padding: 26px 26px 30px; border-radius: 16px 16px 0 0; color: var(--paper-ink); background: var(--paper); filter: drop-shadow(0 22px 28px rgba(0, 0, 0, .28)); animation: rise .45s cubic-bezier(.2, .8, .2, 1); }
-    .paper::after { content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px; background: radial-gradient(circle at 10px 100%, transparent 5.5px, var(--paper) 6px) 0 0 / 20px 10px repeat-x; }
-    .paper-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 2px solid var(--paper-ink); }
-    .kicker { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--paper-dim); }
-    .paper h3 { margin: 4px 0 0; font-size: 24px; line-height: 1.2; letter-spacing: -.02em; }
-    .meta { margin: 6px 0 0; font-size: 13px; color: var(--paper-dim); }
-    .status { flex: none; padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 800; letter-spacing: .03em; }
-    .s-ok { color: #14532d; background: #d1fae5; }
-    .s-warn { color: #7c2d12; background: #fde68a; }
-    .s-bad { color: #881337; background: #fecdd3; }
-    .s-plain { color: #374151; background: #e5e7eb; }
-    .summary { margin: 16px 0 0; font-size: 15px; }
-    table.lines { width: 100%; margin-top: 14px; border-collapse: collapse; }
-    .lines th { padding: 0 0 8px; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--paper-dim); text-align: left; }
-    .lines td { padding: 11px 0; border-bottom: 1px dashed var(--paper-line); vertical-align: top; }
-    .lines tr:last-child td { border-bottom: 0; }
-    .lines .n { text-align: right; padding-left: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .item { font-weight: 600; }
-    .kind { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--paper-dim); background: rgba(106, 113, 144, .14); vertical-align: 2px; }
-    .unpriced { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; color: #7c2d12; background: #fde68a; }
-    .callout { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; padding: 11px 13px; border-radius: 12px; font-size: 14px; border-left: 4px solid; }
-    .callout .icon { margin-top: 2px; }
-    .callout.warn { color: #6b3a00; background: #fff3cd; border-color: #f59e0b; }
-    .callout.info { color: #1e3a8a; background: #e3edff; border-color: #3b82f6; }
-    .totals { width: min(100%, 290px); margin: 16px 0 0 auto; }
-    .totals div { display: flex; justify-content: space-between; padding: 3px 0; color: var(--paper-dim); font-variant-numeric: tabular-nums; }
-    .totals .grand { margin-top: 8px; padding-top: 12px; border-top: 2px solid var(--paper-ink); color: var(--paper-ink); font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
-    details.transcript { margin-top: 16px; font-size: 14px; }
-    details.transcript summary { cursor: pointer; font-weight: 700; color: var(--paper-dim); }
-    details.transcript blockquote { margin: 8px 0 0; padding-left: 12px; border-left: 3px solid var(--paper-line); color: var(--paper-ink); }
-    .settle { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 20px; margin-top: 18px; }
-    .settle .totals { margin: 0 0 0 auto; }
-    .stamp { flex: none; margin-left: 8px; padding: 2px 16px 2px 20px; border: 4px solid #16a34a; border-radius: 12px; color: #16a34a; font-size: 34px; font-weight: 900; letter-spacing: .12em; transform: rotate(-10deg); opacity: .88; user-select: none; animation: stamp .5s cubic-bezier(.2, .9, .3, 1.4) both; }
-    .skel { height: 13px; margin-top: 14px; border-radius: 7px; background: linear-gradient(90deg, rgba(26, 32, 54, .07), rgba(26, 32, 54, .16), rgba(26, 32, 54, .07)) 0 0 / 220% 100%; animation: shimmer 1.2s linear infinite; }
-    .reading { display: flex; align-items: center; gap: 10px; color: var(--paper-dim); font-weight: 600; }
-    .reading .bars { display: flex; gap: 3px; align-items: center; height: 18px; }
-    .reading .bars i { width: 3px; height: 100%; border-radius: 3px; background: #6d4dff; animation: wave .8s ease-in-out infinite; }
-    .reading .bars i:nth-child(2) { animation-delay: -.2s; }
-    .reading .bars i:nth-child(3) { animation-delay: -.4s; }
-    .reading .bars i:nth-child(4) { animation-delay: -.6s; }
+    .login { max-width: 420px; margin: 8px auto 0; }
 
-    /* Events */
-    .events { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow: auto; }
-    .ev { display: grid; grid-template-columns: 12px 1fr auto; gap: 12px; align-items: start; padding: 10px 4px; border-bottom: 1px solid var(--line); animation: slide .35s ease-out; }
-    .ev:last-child { border-bottom: 0; }
-    .ev .dot { margin-top: 7px; }
-    .ev-ok .dot { background: var(--ok); }
-    .ev-info .dot { background: var(--info); }
-    .ev-warn .dot { background: var(--warn); }
-    .ev-error .dot { background: var(--bad); }
-    .ev-body { display: flex; flex-direction: column; min-width: 0; }
-    .ev-title { font-weight: 600; overflow-wrap: anywhere; }
-    .ev code { color: var(--faint); }
-    .ev time { color: var(--faint); font-size: 12.5px; font-variant-numeric: tabular-nums; padding-top: 2px; }
-    .ev.placeholder { grid-template-columns: 1fr; color: var(--faint); animation: none; }
+    .head { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+            margin-bottom: 14px; }
+    .head h3 { font-size: 22px; letter-spacing: -.01em; }
+    .badge { font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 99px;
+             background: rgb(124 108 255 / .18); color: #c3bcff; white-space: nowrap; }
+    .badge.ok { background: rgb(52 211 153 / .16); color: var(--ok); }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .07em;
+         color: var(--muted); font-weight: 600; padding: 0 0 8px; }
+    td { padding: 12px 0; border-top: 1px solid var(--line); }
+    th:not(:first-child), td:not(:first-child) { text-align: right; padding-left: 12px; }
+    td.unpriced { color: var(--warn); }
+    input.price { width: 100px; padding: 6px 8px; text-align: right; border-color: var(--warn); }
+    .total { display: flex; justify-content: space-between; align-items: baseline;
+             border-top: 1px solid var(--line); padding-top: 14px; }
+    .total b { font-size: 32px; letter-spacing: -.02em; }
+    .flag { display: flex; gap: 10px; margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+            background: rgb(251 191 36 / .09); color: var(--warn); font-size: 13.5px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 
-    .foot { padding: 6px 0 44px; color: var(--faint); font-size: 13px; display: flex; gap: 8px 18px; flex-wrap: wrap; }
-    .foot code { color: var(--dim); }
+    .empty { text-align: center; color: var(--muted); padding: 40px 10px; }
+    .wave { display: flex; justify-content: center; align-items: center; gap: 5px; height: 48px;
+            margin-bottom: 14px; }
+    .wave i { width: 5px; height: 12px; border-radius: 3px; background: var(--grad); opacity: .55; }
+    .busy .wave i { animation: wave .9s ease-in-out infinite; opacity: 1; }
+    .wave i:nth-child(2n) { animation-delay: .15s; } .wave i:nth-child(3n) { animation-delay: .3s; }
+    @keyframes wave { 50% { height: 46px; } }
 
-    /* Toasts and confetti */
-    #toasts { position: fixed; right: 20px; bottom: 20px; z-index: 50; display: grid; gap: 10px; width: min(380px, calc(100vw - 40px)); }
-    .toast { display: flex; gap: 12px; align-items: flex-start; padding: 13px 15px; border-radius: 14px; font-size: 14px; color: #fff; background: #1b2236; border: 1px solid rgba(255, 255, 255, .14); border-left: 4px solid var(--bad); box-shadow: 0 20px 40px -14px rgba(0, 0, 0, .6); animation: slide .3s ease-out; }
-    .toast.warn { border-left-color: var(--warn); }
-    .toast.ok { border-left-color: var(--ok); }
-    .toast .icon { margin-top: 2px; color: var(--bad); }
-    .toast.warn .icon { color: var(--warn); }
-    .toast.ok .icon { color: var(--ok); }
-    .toast button { margin-left: auto; font: inherit; color: #a3aecb; background: none; border: 0; cursor: pointer; padding: 0 0 0 6px; }
-    .confetti { position: fixed; inset: 0; z-index: 40; overflow: hidden; pointer-events: none; }
-    .confetti i { position: absolute; top: -14px; width: 9px; height: 15px; border-radius: 2px; animation: fall 1.9s cubic-bezier(.3, .6, .5, 1) forwards; }
+    #events { list-style: none; padding: 0; max-height: 220px; overflow: auto; }
+    #events li { display: flex; gap: 10px; align-items: center; padding: 6px 0; font-size: 13.5px; }
+    #events li::before { content: ""; width: 8px; height: 8px; border-radius: 50%;
+                         background: var(--accent-2); flex: none; }
+    #events time { margin-left: auto; color: var(--muted); font-size: 12px; }
 
-    @keyframes wave { 0%, 100% { transform: scaleY(calc(var(--h, 1) * .38)); } 50% { transform: scaleY(var(--h, 1)); } }
-    @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, .55); } 80%, 100% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); } }
-    @keyframes blink { 50% { opacity: .3; } }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    @keyframes halo { 0% { transform: scale(.92); opacity: .6; } 100% { transform: scale(1.22); opacity: 0; } }
-    @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-    @keyframes slide { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
-    @keyframes stamp { from { opacity: 0; transform: rotate(-10deg) scale(2.4); } to { opacity: .88; transform: rotate(-10deg) scale(1); } }
-    @keyframes shimmer { to { background-position: -220% 0; } }
-    @keyframes fall { to { transform: translate(var(--drift), 105vh) rotate(var(--spin)); opacity: .9; } }
+    #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+             width: min(92vw, 460px); background: #2a1520; border: 1px solid var(--bad);
+             color: #ffd5dc; border-radius: 12px; padding: 12px 16px; font-size: 14px; }
 
-    @media (max-width: 960px) {
-      .hero { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-      .wave { height: 84px; }
-      main.grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "signin" "record" "doc" "events"; }
-      #doc-card { position: static; }
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: 1fr; }
+      .grid > div { display: contents; }  /* so the report sits above the activity list */
+      .grid > div > .card { margin: 0; }
+      .activity { order: 1; }
+      .steps li { font-size: 11px; }
     }
-    @media (max-width: 640px) {
-      .container { width: calc(100% - 32px); }
-      .nav .link { display: none; }
-      .card { padding: 18px; border-radius: 20px; }
-      .step:not([data-state="active"]) .label { display: none; }
-      .steps { padding: 12px; }
-      .step { gap: 8px; }
-      .bubble { width: 28px; height: 28px; }
-      .step:not(:last-child)::after { min-width: 6px; margin: 0 6px; }
-      .actions { grid-template-columns: 1fr; }
-      .paper { padding: 20px 18px 26px; }
-      .stamp { font-size: 28px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-    }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
   </style>
 </head>
 <body>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
-    <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
-    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 3-2 3 2 3-2V2l-3 2-3-2-3 2-3-2z"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
-    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
-    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
-    <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol>
-    <symbol id="i-thumb" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/><path d="M4 21h16"/></symbol>
-    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
-  </svg>
+  <div class="wrap">
+    <header>
+      <div class="logo" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="brand">Voice to Invoice</div>
+      <div class="status"><span class="dot" id="dot"></span><span id="live">Offline</span></div>
+    </header>
 
-  <header class="nav container">
-    <a class="brand" href="/">
-      <span class="logo"><svg class="icon" aria-hidden="true"><use href="#i-mic"/></svg></span>
-      <span>Voice to invoice</span>
-    </a>
-    <div class="nav-right">
-      <a class="link" href="/api/docs/">API docs</a>
-      <span class="pill" id="conn" data-state="idle" role="status"><i class="dot"></i><span>Not connected</span></span>
+    <div class="hero">
+      <h1>Say what you fixed.<br><span>Send the invoice.</span></h1>
+      <p>A technician's note becomes a priced job report. The office reviews it, then it is invoiced and paid.</p>
     </div>
-  </header>
 
-  <section class="hero container">
-    <div>
-      <span class="pill eyebrow"><i class="dot" style="background:var(--brand-b)"></i>Field service backend, live demo</span>
-      <h1>Say what you did. <span class="paid">Get paid.</span></h1>
-      <p class="lede">A technician's note becomes a priced report. You review it, send the invoice and watch the payment land, with every step pushed to this page as it happens.</p>
-    </div>
-    <div class="voice" aria-hidden="true">
-      <div class="voice-top"><span><i class="rec"></i>Voice note</span><span class="mono">0:14</span></div>
-      <div class="wave" id="wave"></div>
-      <div class="voice-flow">Note <svg class="icon"><use href="#i-arrow"/></svg> Report <svg class="icon"><use href="#i-arrow"/></svg> Invoice <svg class="icon"><use href="#i-arrow"/></svg> Payment</div>
-    </div>
-  </section>
+    <form class="card login" id="signin">
+      <h2>Sign in to the demo</h2>
+      <label for="email">Email</label>
+      <input id="email" type="email" value="owner@demo.test">
+      <label for="password">Password</label>
+      <input id="password" type="password" value="demo-pass-123">
+      <button class="primary wide" id="login">Sign in</button>
+    </form>
 
-  <div class="container">
-    <ol class="steps" id="steps" aria-label="Progress">
-      <li class="step" data-state="active"><span class="bubble">1</span><span class="label">Sign in</span></li>
-      <li class="step" data-state="todo"><span class="bubble">2</span><span class="label">Record</span></li>
-      <li class="step" data-state="todo"><span class="bubble">3</span><span class="label">Review</span></li>
-      <li class="step" data-state="todo"><span class="bubble">4</span><span class="label">Invoice</span></li>
-      <li class="step" data-state="todo"><span class="bubble">5</span><span class="label">Paid</span></li>
-    </ol>
+    <main id="app" hidden>
+      <ol class="steps" id="steps">
+        <li>Record</li><li>Extract</li><li>Review</li><li>Invoice</li><li>Paid</li>
+      </ol>
+      <div class="grid">
+        <div>
+          <section class="card">
+            <h2>Job note</h2>
+            <label for="job">Job</label>
+            <select id="job"></select>
+            <label for="transcript">What was done</label>
+            <textarea id="transcript"></textarea>
+            <div class="chips" id="samples"></div>
+            <button class="primary wide" id="send">Send note</button>
+          </section>
+          <section class="card activity">
+            <h2>Live activity</h2>
+            <ul id="events"></ul>
+          </section>
+        </div>
+
+        <section class="card" id="panel" aria-live="polite">
+          <div class="empty" id="empty">
+            <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <p id="empty-text">Send a note to see the job report here.</p>
+          </div>
+          <div id="result" hidden>
+            <div class="head"><h3 id="title"></h3><span class="badge" id="badge"></span></div>
+            <table>
+              <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead>
+              <tbody id="lines"></tbody>
+            </table>
+            <div class="total"><span id="total-label"></span><b id="total"></b></div>
+            <div id="flags"></div>
+            <div class="actions">
+              <button id="approve">Approve</button>
+              <button id="invoice">Create invoice</button>
+              <button id="pay">Pay (simulated)</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
   </div>
-
-  <main class="grid container">
-    <section class="card" id="signin-card" aria-labelledby="h-signin">
-      <div class="card-head">
-        <span class="num">1</span>
-        <h2 id="h-signin">Sign in</h2>
-        <span class="who" id="who"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span id="who-text"></span></span>
-      </div>
-      <form class="stack" id="signin" autocomplete="on">
-        <div>
-          <label for="email">Email</label>
-          <input id="email" name="email" type="email" value="owner@demo.test" autocomplete="username" required>
-        </div>
-        <div>
-          <label for="password">Password</label>
-          <input id="password" name="password" type="password" value="demo-pass-123" autocomplete="current-password" required>
-        </div>
-        <div class="chips" aria-label="Demo accounts">
-          <span class="hint">Try as</span>
-          <button class="chip" type="button" data-email="owner@demo.test">owner</button>
-          <button class="chip" type="button" data-email="dispatcher@demo.test">dispatcher</button>
-          <button class="chip" type="button" data-email="technician@demo.test">technician</button>
-        </div>
-        <button class="btn primary wide" id="login" type="submit"><span class="label">Sign in</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
-      </form>
-    </section>
-
-    <section class="card" id="record-card" aria-labelledby="h-record">
-      <div class="card-head">
-        <span class="num">2</span>
-        <h2 id="h-record">Record what was done</h2>
-      </div>
-      <div class="stack">
-        <div>
-          <label for="job">Job</label>
-          <select id="job" disabled><option>Sign in to load jobs</option></select>
-        </div>
-        <div>
-          <label for="transcript">What the technician said</label>
-          <textarea id="transcript" rows="4" disabled>Done at Mrs Khan's. Replaced a kitchen mixer tap and two braided hoses, took an hour and a half.</textarea>
-        </div>
-        <div class="row">
-          <p class="hint">Ctrl or ⌘ + Enter sends</p>
-          <button class="btn primary" id="send" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg><span class="label">Send note</span></button>
-        </div>
-      </div>
-    </section>
-
-    <section class="card" id="doc-card" aria-labelledby="h-doc">
-      <div class="card-head">
-        <span class="num">3</span>
-        <h2 id="h-doc">Review, invoice, pay</h2>
-      </div>
-      <div id="report" aria-live="polite"></div>
-      <div class="actions">
-        <button class="btn" id="approve" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-thumb"/></svg>Approve</button>
-        <button class="btn" id="invoice" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-receipt"/></svg>Create invoice</button>
-        <button class="btn" id="pay" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-card"/></svg>Pay (simulated)</button>
-      </div>
-    </section>
-
-    <section class="card" id="events-card" aria-labelledby="h-events">
-      <div class="card-head">
-        <span class="num"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
-        <h2 id="h-events">Live events</h2>
-      </div>
-      <ol class="events" id="events" aria-live="polite"></ol>
-    </section>
-  </main>
-
-  <footer class="foot container">
-    <span>Demo page for local use. Run <code>python manage.py seed_demo</code> first.</span>
-    <span>All demo accounts use the password <code>demo-pass-123</code>.</span>
-  </footer>
-
-  <div id="toasts" role="region" aria-label="Notifications"></div>
-  <noscript><p style="text-align:center">This demo page needs JavaScript.</p></noscript>
+  <div id="toast" role="alert" hidden></div>
 
   <script>
     const $ = (id) => document.getElementById(id);
-    const SVG_NS = "http://www.w3.org/2000/svg";
-    let token, company, currency, reportId, invoiceId, jobTitle = "", progress = 0, socket, waitTimer;
+    const SAMPLES = {
+      "Kitchen tap": "Done at Mrs Khan's. Replaced a kitchen mixer tap and two braided hoses, took an hour and a half.",
+      "Power fault": "Swapped a 20 amp breaker and three outlets at Mrs Khan's. Two hours on site.",
+      "Unlisted part": "At Mrs Khan's, replaced the ceiling fan. Took an hour. Need to come back to check the wiring.",
+    };
+    const EVENT_NAMES = {
+      "report.ready": "Report ready for review",
+      "report.approved": "Report approved",
+      "invoice.created": "Invoice created",
+      "invoice.paid": "Payment received",
+      "voice_note.failed": "Note could not be processed",
+      "job.updated": "Job updated",
+    };
+    let token, company, socket, reportId, invoiceId, reportLines = [], priceInputs = new Map();
 
-    // Everything below builds DOM with textContent and setAttribute, never innerHTML:
-    // names, notes and API messages are user input.
-    function el(tag, attrs, ...children) {
+    // textContent everywhere, never innerHTML: names and notes are user input.
+    function el(tag, text, className) {
       const node = document.createElement(tag);
-      for (const [key, value] of Object.entries(attrs || {})) {
-        if (value === false || value == null) continue;
-        if (key === "text") node.textContent = value;
-        else node.setAttribute(key, value === true ? "" : value);
-      }
-      node.append(...children.flat().filter((child) => child != null && child !== false));
+      node.textContent = text ?? "";
+      if (className) node.className = className;
       return node;
     }
 
-    function icon(name) {
-      const svg = document.createElementNS(SVG_NS, "svg");
-      svg.setAttribute("class", "icon");
-      svg.setAttribute("aria-hidden", "true");
-      const use = document.createElementNS(SVG_NS, "use");
-      use.setAttribute("href", "#i-" + name);
-      svg.append(use);
-      return svg;
+    function log(text) {
+      const item = el("li", text);
+      item.append(el("time", new Date().toLocaleTimeString()));
+      $("events").prepend(item);
     }
 
-    function plain(value) {
-      const n = Number(value);
-      return Number.isFinite(n) ? String(Math.round(n * 100) / 100) : String(value ?? "");
+    let toastTimer;
+    function toast(text) {
+      $("toast").textContent = text;
+      $("toast").hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { $("toast").hidden = true; }, 6000);
     }
 
-    function money(value, code) {
-      const n = Number(value);
-      if (!Number.isFinite(n)) return String(value ?? "");
-      if (code) {
-        try { return new Intl.NumberFormat(undefined, { style: "currency", currency: code }).format(n); }
-        catch (_) { /* unknown currency code: fall through to a plain number */ }
-      }
-      return n.toFixed(2);
-    }
-
-    function when(iso) {
-      const date = new Date(iso);
-      return iso && !isNaN(date) ? date.toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "";
-    }
-
-    // ---------- notifications and the event log ----------
-    function toast(message, level = "error") {
-      const node = el("div", { class: "toast " + level, role: level === "error" ? "alert" : "status" },
-        icon(level === "ok" ? "check" : "alert"),
-        el("span", { text: message }),
-        el("button", { type: "button", "aria-label": "Dismiss" }, icon("x")));
-      node.querySelector("button").onclick = () => node.remove();
-      $("toasts").append(node);
-      setTimeout(() => node.remove(), 7000);
-    }
-
-    const EVENTS = {
-      "report.ready": ["Report ready", "ok"],
-      "report.approved": ["Report approved", "info"],
-      "invoice.created": ["Invoice created", "info"],
-      "invoice.paid": ["Invoice paid", "ok"],
-    };
-
-    function log(text, level) {
-      const known = EVENTS[text];
-      const list = $("events");
-      list.querySelector(".placeholder")?.remove();
-      list.prepend(el("li", { class: "ev ev-" + (known ? known[1] : level || "plain") },
-        el("i", { class: "dot" }),
-        el("div", { class: "ev-body" },
-          el("span", { class: "ev-title", text: known ? known[0] : text }),
-          known ? el("code", { text }) : null),
-        el("time", { text: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) })));
-      while (list.children.length > 40) list.lastChild.remove();
-    }
-
-    function emptyLog() {
-      $("events").replaceChildren(el("li", { class: "ev placeholder", text: "Nothing yet. Events from the server show up here as they happen." }));
-    }
-
-    function setConn(state) {
-      const label = { live: "Live", connecting: "Connecting", offline: "Offline", idle: "Not connected" }[state];
-      $("conn").dataset.state = state;
-      $("conn").querySelector("span").textContent = label;
-    }
-
-    // ---------- progress ----------
-    function setProgress(n) {
-      progress = n;
-      [...$("steps").children].forEach((step, i) => {
-        step.dataset.state = i < n ? "done" : i === n ? "active" : "todo";
-        step.querySelector(".bubble").replaceChildren(i < n ? icon("check") : String(i + 1));
-      });
-    }
-
-    // ---------- API ----------
-    class ApiError extends Error {}
-
-    function describe(data, status) {
-      if (typeof data === "string") return data;
-      if (data && typeof data.detail === "string") return data.detail;
-      if (data && typeof data === "object" && Object.keys(data).length) {
-        return Object.entries(data).map(([key, value]) => `${key}: ${[].concat(value).join(" ")}`).join(" · ");
-      }
-      return "The server answered " + status + ".";
+    function explain(data) {
+      if (data.unpriced_lines) return "Give a price to: " + [].concat(data.unpriced_lines).join(", ");
+      return [data.detail ?? Object.values(data)].flat().join(" ");
     }
 
     async function api(path, method = "GET", body) {
       const headers = { "Content-Type": "application/json" };
       if (token) headers.Authorization = "Bearer " + token;
       if (company) headers["X-Company-ID"] = company;
-      let response;
-      try {
-        response = await fetch("/api/" + path, { method, headers, body: body && JSON.stringify(body) });
-      } catch (_) {
-        toast("Could not reach the server. Is it running?");
-        log("Network error", "error");
-        throw new ApiError(path);
-      }
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        const message = describe(data, response.status);
-        toast(message);
-        log("Error: " + message, "error");
-        throw new ApiError(path);
-      }
+      const response = await fetch("/api/" + path, {
+        method, headers, body: body && JSON.stringify(body),
+      });
+      const data = await response.json();
+      if (!response.ok) { toast(explain(data)); throw new Error(path); }
       return data;
     }
 
-    // One click at a time per button, with a spinner while the request runs.
-    async function guard(button, work) {
-      if (button.getAttribute("aria-busy") === "true") return;
-      button.setAttribute("aria-busy", "true");
-      try { await work(); }
-      catch (error) { if (!(error instanceof ApiError)) { console.error(error); toast("Something went wrong in the page. Check the console."); } }
-      finally { button.removeAttribute("aria-busy"); }
+    // `done` is how many of the five steps are finished.
+    function step(done) {
+      [...$("steps").children].forEach((li, i) => {
+        li.className = i < done ? "done" : i === done ? "now" : "";
+      });
     }
 
-    // ---------- the document card ----------
-    const REPORT_STATUS = { needs_review: ["Needs review", "warn"], approved: ["Approved", "ok"], rejected: ["Rejected", "bad"] };
-    const INVOICE_STATUS = { open: ["Open", "warn"], paid: ["Paid", "ok"], void: ["Void", "bad"] };
-
-    function setActions({ approve = false, invoice = false, pay = false } = {}) {
-      $("approve").disabled = !approve;
-      $("invoice").disabled = !invoice;
-      $("pay").disabled = !pay;
+    function waiting(busy, text) {
+      $("result").hidden = true;
+      $("empty").hidden = false;
+      $("empty").classList.toggle("busy", busy);
+      $("empty-text").textContent = text;
     }
 
-    function show(node) { $("report").replaceChildren(node); }
-
-    function renderEmpty() {
-      show(el("div", { class: "empty" },
-        el("div", { class: "orb" }, icon("receipt")),
-        el("h3", { text: "Nothing to review yet" }),
-        el("p", { text: "Sign in, pick a job and send a note. The report appears here the moment it is ready." })));
+    function show({ title, badge, ok, lines, totalLabel, total, flags = [] }) {
+      $("empty").hidden = true;
+      $("result").hidden = false;
+      $("title").textContent = title;
+      $("badge").textContent = badge.replace("_", " ");
+      $("badge").className = ok ? "badge ok" : "badge";
+      priceInputs = new Map();
+      $("lines").replaceChildren(...lines.map((line) => {
+        const priced = line.unit_price != null;
+        const tr = document.createElement("tr");
+        const price = el("td", priced ? line.unit_price : "", priced ? "" : "unpriced");
+        if (!priced) {
+          // The reviewer prices a one-off part here; the AI never sets a price.
+          const input = document.createElement("input");
+          Object.assign(input, { type: "number", min: "0", step: "0.01", placeholder: "Price" });
+          input.className = "price";
+          input.setAttribute("aria-label", "Price for " + line.description);
+          price.append(input);
+          priceInputs.set(line, input);
+        }
+        tr.append(
+          el("td", line.description),
+          el("td", Number(line.quantity)),
+          price,
+          el("td", priced ? (line.quantity * line.unit_price).toFixed(2) : "-"),
+        );
+        return tr;
+      }));
+      $("total-label").textContent = totalLabel;
+      $("total").textContent = total;
+      $("flags").replaceChildren(...flags.map((f) => el("div", "⚠ " + f.message, "flag")));
     }
 
-    function renderWaiting() {
-      show(el("article", { class: "paper", "aria-busy": "true" },
-        el("div", { class: "reading" }, el("span", { class: "bars" }, el("i"), el("i"), el("i"), el("i")), "Reading the note…"),
-        el("div", { class: "skel", style: "width:70%" }),
-        el("div", { class: "skel" }),
-        el("div", { class: "skel", style: "width:88%" }),
-        el("div", { class: "skel", style: "width:54%" })));
-    }
-
-    function statusPill(map, status) {
-      const [label, tone] = map[status] || [status, "plain"];
-      return el("span", { class: "status s-" + tone, text: label });
-    }
-
-    function renderReport(report) {
-      const rows = report.lines.map((line) => el("tr", {},
-        el("td", {}, el("span", { class: "item", text: line.description }), line.kind ? el("span", { class: "kind", text: line.kind }) : null),
-        el("td", { class: "n", text: plain(line.quantity) }),
-        el("td", { class: "n" }, line.unit_price == null
-          ? el("span", { class: "unpriced", text: "Not priced" })
-          : money(line.unit_price, currency))));
-      const flags = report.flags.map((flag) => el("div", { class: "callout warn" }, icon("alert"), el("span", { text: flag.message })));
-      const followUp = report.follow_up_needed
-        ? el("div", { class: "callout info" }, icon("info"), el("span", { text: report.follow_up_note || "A follow-up visit is needed." }))
-        : null;
-      const meta = [report.extractor ? "Read by " + report.extractor : "", when(report.created_at)].filter(Boolean).join(" · ");
-      show(el("article", { class: "paper" },
-        el("div", { class: "paper-head" },
-          el("div", {}, el("div", { class: "kicker", text: "Job report" }), el("h3", { text: jobTitle || "Job report" }), meta ? el("p", { class: "meta", text: meta }) : null),
-          statusPill(REPORT_STATUS, report.status)),
-        report.summary ? el("p", { class: "summary", text: report.summary }) : null,
-        el("table", { class: "lines" },
-          el("thead", {}, el("tr", {}, el("th", { text: "Item" }), el("th", { class: "n", text: "Qty" }), el("th", { class: "n", text: "Price" }))),
-          el("tbody", {}, rows)),
-        flags, followUp,
-        report.transcript ? el("details", { class: "transcript" }, el("summary", { text: "What was said" }), el("blockquote", { text: report.transcript })) : null));
-    }
-
-    function renderInvoice(invoice) {
-      const code = invoice.currency || currency;
-      const rows = invoice.lines.map((line) => el("tr", {},
-        el("td", {}, el("span", { class: "item", text: line.description })),
-        el("td", { class: "n", text: plain(line.quantity) }),
-        el("td", { class: "n", text: money(line.unit_price, code) }),
-        el("td", { class: "n", text: money(line.amount, code) })));
-      const meta = invoice.paid_at ? "Paid " + when(invoice.paid_at) : invoice.issued_at ? "Issued " + when(invoice.issued_at) : "";
-      show(el("article", { class: "paper" },
-        el("div", { class: "paper-head" },
-          el("div", {}, el("div", { class: "kicker", text: "Invoice" }), el("h3", { text: invoice.number }), meta ? el("p", { class: "meta", text: meta }) : null),
-          statusPill(INVOICE_STATUS, invoice.status)),
-        el("table", { class: "lines" },
-          el("thead", {}, el("tr", {}, el("th", { text: "Item" }), el("th", { class: "n", text: "Qty" }), el("th", { class: "n", text: "Price" }), el("th", { class: "n", text: "Amount" }))),
-          el("tbody", {}, rows)),
-        el("div", { class: "settle" },
-          invoice.status === "paid" ? el("div", { class: "stamp", "aria-hidden": "true", text: "PAID" }) : null,
-          el("div", { class: "totals" },
-            el("div", {}, el("span", { text: "Subtotal" }), el("span", { text: money(invoice.subtotal, code) })),
-            el("div", {}, el("span", { text: `Tax (${plain(invoice.tax_rate_percent)}%)` }), el("span", { text: money(invoice.tax, code) })),
-            el("div", { class: "grand" }, el("span", { text: "Total" }), el("span", { text: money(invoice.total, code) }))))));
+    function buttons(active) {
+      for (const id of ["approve", "invoice", "pay"]) {
+        $(id).disabled = id !== active;
+        $(id).className = id === active ? "primary" : "";
+      }
     }
 
     async function showReport(id) {
       reportId = id;
       const report = await api("reports/" + id + "/");
-      renderReport(report);
-      if (report.status === "approved") setProgress(Math.max(progress, 3));
-      setActions({ approve: report.status === "needs_review", invoice: report.status === "approved" });
+      reportLines = report.lines;
+      const subtotal = report.lines.reduce((sum, l) => sum + l.quantity * (l.unit_price ?? 0), 0);
+      const approved = report.status === "approved";
+      show({
+        title: "Job report", badge: report.status, ok: approved, lines: report.lines,
+        totalLabel: "Subtotal before tax", total: subtotal.toFixed(2), flags: report.flags,
+      });
+      step(approved ? 3 : 2);
+      buttons(approved ? "invoice" : "approve");
     }
 
-    // ---------- waiting for the report ----------
-    function setWaiting(on) {
-      clearTimeout(waitTimer);
-      $("send").disabled = on || !token;
-      $("send").querySelector(".label").textContent = on ? "Reading the note…" : "Send note";
-      if (on) {
-        waitTimer = setTimeout(() => {
-          setWaiting(false);
-          toast("The report is taking longer than expected. Check that the worker is running.", "warn");
-        }, 60000);
-      }
+    function showInvoice(invoice) {
+      invoiceId = invoice.id;
+      const paid = invoice.status === "paid";
+      show({
+        title: invoice.number, badge: invoice.status, ok: paid, lines: invoice.lines,
+        totalLabel: "Total with tax", total: `${invoice.total} ${invoice.currency}`,
+      });
+      step(paid ? 5 : 4);
+      buttons(paid ? null : "pay");
     }
 
-    function celebrate() {
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      const colors = ["#7c6cff", "#22d3ee", "#34d399", "#fbbf24", "#fb7185"];
-      const layer = el("div", { class: "confetti", "aria-hidden": "true" });
-      for (let i = 0; i < 40; i++) {
-        const bit = el("i");
-        bit.style.cssText = `left:${Math.random() * 100}%;background:${colors[i % colors.length]};animation-delay:${(Math.random() * .4).toFixed(2)}s;--drift:${Math.round((Math.random() - .5) * 180)}px;--spin:${Math.round(Math.random() * 720 - 360)}deg`;
-        layer.append(bit);
-      }
-      document.body.append(layer);
-      setTimeout(() => layer.remove(), 2600);
-    }
-
-    // ---------- live updates ----------
     async function listen() {
-      socket?.close();
       const { ticket } = await api("realtime/ticket/", "POST");
       const scheme = location.protocol === "https:" ? "wss" : "ws";
-      const ws = new WebSocket(`${scheme}://${location.host}/ws/events/?ticket=${ticket}`);
-      socket = ws;
-      setConn("connecting");
-      ws.onmessage = async (message) => {
+      socket?.close();
+      socket = new WebSocket(`${scheme}://${location.host}/ws/events/?ticket=${ticket}`);
+      socket.onmessage = async (message) => {
         const { event, data } = JSON.parse(message.data);
-        log(event);
-        if (event === "report.ready") {
-          invoiceId = undefined;
-          setProgress(2);
-          setWaiting(false);
-          try { await showReport(data.id); } catch (_) { /* api() already told the user */ }
-        }
+        log(EVENT_NAMES[event] ?? event);
+        if (event === "report.ready") await showReport(data.id);
+        if (event === "voice_note.failed") { step(0); waiting(false, "That note failed. Try again."); }
       };
-      ws.onclose = () => { if (ws === socket) setConn("offline"); };
-      return new Promise((resolve) => {
-        ws.onopen = () => { setConn("live"); resolve(); };
-        ws.onerror = () => { setConn("offline"); resolve(); };
-      });
+      socket.onclose = () => { $("dot").className = "dot"; $("live").textContent = "Offline"; };
+      await new Promise((resolve) => { socket.onopen = resolve; });
+      $("dot").className = "dot on";
+      $("live").textContent = "Live";
     }
 
-    // ---------- page actions ----------
-    $("wave").append(...Array.from({ length: 52 }, (_, i) => {
-      const bar = el("i");
-      const height = 0.22 + 0.78 * Math.abs(Math.sin(i * 0.55) * Math.cos(i * 0.21));
-      bar.style.cssText = `--h:${height.toFixed(2)};--i:${i};animation-delay:${(i * -0.09).toFixed(2)}s;animation-duration:${(1.1 + ((i * 7) % 5) * 0.16).toFixed(2)}s`;
-      return bar;
-    }));
-
-    document.querySelectorAll("[data-email]").forEach((chip) => {
-      chip.onclick = () => { $("email").value = chip.dataset.email; };
-    });
-
-    $("signin").addEventListener("submit", (event) => {
-      event.preventDefault();
-      guard($("login"), async () => {
-        token = company = reportId = invoiceId = undefined;
-        socket?.close();
-        setConn("idle");
-        setWaiting(false);
-        $("who").classList.remove("on");
-        const tokens = await api("auth/token/", "POST", { email: $("email").value, password: $("password").value });
-        token = tokens.access;
-        const membership = (await api("auth/me/"))[0];
-        company = membership.company.id;
-        currency = membership.company.currency;
-        const jobs = (await api("jobs/")).results;
-        $("job").replaceChildren(...jobs.map((job) => {
-          const option = new Option(job.title + " (" + job.status + ")", job.id);
-          option.dataset.title = job.title;
-          return option;
-        }));
-        $("job").disabled = $("transcript").disabled = $("send").disabled = !jobs.length;
-        if (!jobs.length) toast("This account has no jobs yet. Try the owner account.", "warn");
-        $("who-text").textContent = membership.company.name;
-        $("who").classList.add("on");
-        setProgress(1);
-        setActions();
-        renderEmpty();
-        await listen();
-        log("Signed in as " + $("email").value, "ok");
+    $("signin").onsubmit = async (submit) => {
+      submit.preventDefault();
+      token = company = undefined;
+      const tokens = await api("auth/token/", "POST", {
+        email: $("email").value, password: $("password").value,
       });
-    });
+      token = tokens.access;
+      company = (await api("auth/me/"))[0].company.id;
+      const jobs = (await api("jobs/")).results;
+      $("job").replaceChildren(...jobs.map((j) => new Option(j.title, j.id)));
+      await listen();
+      $("signin").hidden = true;
+      $("app").hidden = false;
+      step(0);
+      log("Signed in");
+    };
 
-    $("send").onclick = () => guard($("send"), async () => {
-      reportId = invoiceId = undefined;
-      setActions();
-      jobTitle = $("job").selectedOptions[0]?.dataset.title || "";
-      renderWaiting();
-      setWaiting(true);
+    for (const [name, text] of Object.entries(SAMPLES)) {
+      const chip = el("button", name);
+      chip.type = "button";
+      chip.onclick = () => { $("transcript").value = text; };
+      $("samples").append(chip);
+    }
+    $("transcript").value = SAMPLES["Kitchen tap"];
+
+    $("send").onclick = async () => {
+      step(1);
+      waiting(true, "Reading the note and checking prices...");
       try {
         await api("voice-notes/", "POST", { job: $("job").value, transcript: $("transcript").value });
-      } catch (error) {
-        setWaiting(false);
-        renderEmpty();
-        throw error;
+      } catch {
+        step(0);
+        waiting(false, "Send a note to see the job report here.");
       }
-      setProgress(2);
-      log("Note sent", "info");
-    });
+    };
 
-    $("transcript").addEventListener("keydown", (event) => {
-      if ((event.metaKey || event.ctrlKey) && event.key === "Enter") $("send").click();
-    });
-
-    $("approve").onclick = () => guard($("approve"), async () => {
+    $("approve").onclick = async () => {
+      $("toast").hidden = true;
+      if ([...priceInputs.values()].some((input) => input.value !== "")) {
+        const lines = reportLines.map((line) => ({
+          price_item: line.price_item,
+          description: line.description,
+          quantity: line.quantity,
+          unit_price: priceInputs.get(line)?.value || line.unit_price,
+        }));
+        await api(`reports/${reportId}/`, "PATCH", { lines });
+      }
       await api(`reports/${reportId}/approve/`, "POST");
-      setProgress(3);
       await showReport(reportId);
-    });
+    };
 
-    $("invoice").onclick = () => guard($("invoice"), async () => {
-      const invoice = await api("invoices/", "POST", { report: reportId });
-      invoiceId = invoice.id;
-      renderInvoice(invoice);
-      setProgress(4);
-      setActions({ pay: invoice.status === "open" });
-    });
+    $("invoice").onclick = async () => {
+      showInvoice(await api("invoices/", "POST", { report: reportId }));
+    };
 
-    $("pay").onclick = () => guard($("pay"), async () => {
+    $("pay").onclick = async () => {
       await api(`invoices/${invoiceId}/pay/`, "POST");
-      const invoice = await api(`invoices/${invoiceId}/simulate-payment/`, "POST");
-      renderInvoice(invoice);
-      setActions();
-      if (invoice.status === "paid") { setProgress(5); celebrate(); }
-    });
-
-    emptyLog();
-    renderEmpty();
-    setProgress(0);
+      showInvoice(await api(`invoices/${invoiceId}/simulate-payment/`, "POST"));
+    };
   </script>
 </body>
 </html>
