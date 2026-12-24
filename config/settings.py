@@ -40,6 +40,8 @@ INSTALLED_APPS = [
     "apps.jobs",
     "apps.voice",
     "apps.billing",
+    "apps.realtime",
+    "apps.sync",
 ]
 
 MIDDLEWARE = [
@@ -142,3 +144,12 @@ MAX_AUDIO_BYTES = 10 * 1024 * 1024
 PAYMENT_PROVIDER = env("PAYMENT_PROVIDER", "fake")
 STRIPE_SECRET_KEY = env("STRIPE_SECRET_KEY")
 PAYMENT_WEBHOOK_SECRET = env("PAYMENT_WEBHOOK_SECRET")
+
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {"hosts": [REDIS_URL]},
+    }
+    if REDIS_URL
+    else {"BACKEND": "channels.layers.InMemoryChannelLayer"}
+}

@@ -12,6 +12,7 @@ from apps.catalog.models import PriceItem
 from apps.common.api import CompanyRelatedField
 from apps.common.permissions import RolePermission
 from apps.jobs.models import Job
+from apps.realtime.events import publish
 from apps.voice.models import JobReport, ReportLine, VoiceNote
 from apps.voice.tasks import process_voice_note
 
@@ -227,6 +228,12 @@ class JobReportViewSet(
             report.reviewed_by = self.request.membership
             report.reviewed_at = timezone.now()
             report.save()
+            publish(
+                report.company_id,
+                f"report.{new_status}",
+                {"id": report.pk, "job": report.job_id},
+                technician_id=report.job.assigned_to_id,
+            )
         return Response(self.get_serializer(report).data)
 
     @extend_schema(request=None)

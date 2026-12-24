@@ -63,6 +63,15 @@ class Company(BaseModel):
         return self.name
 
     @classmethod
+    def lock(cls, company_id) -> None:
+        """
+        Hold the company row until commit. Take this before locking any synced
+        record, so every transaction locks in the same order and none deadlock.
+        no_key=True still lets other transactions insert rows pointing here.
+        """
+        list(cls.objects.select_for_update(no_key=True).filter(pk=company_id))
+
+    @classmethod
     def _increment(cls, company_id, field: str) -> int:
         # UPDATE ... SET x = x + 1 is atomic and locks the row until commit.
         # Reading the value and then saving x + 1 would race between two requests.

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voice to invoice demo</title>
+  <style>
+    body { font: 15px/1.5 system-ui, sans-serif; max-width: 760px; margin: 24px auto; padding: 0 16px; }
+    section { border: 1px solid #ddd; border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+    textarea, input, select { font: inherit; width: 100%; box-sizing: border-box; padding: 6px; }
+    button { font: inherit; padding: 6px 14px; margin-top: 8px; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; } td { border-bottom: 1px solid #eee; padding: 4px; }
+    #events { font-family: monospace; font-size: 13px; white-space: pre-wrap; }
+    .flag { color: #a15c00; }
+  </style>
+</head>
+<body>
+  <h1>Voice to invoice</h1>
+  <p>Demo page for local use. Run <code>python manage.py seed_demo</code> first.</p>
+
+  <section>
+    <h3>1. Sign in</h3>
+    <input id="email" value="owner@demo.test">
+    <input id="password" type="password" value="demo-pass-123">
+    <button id="login">Sign in</button>
+  </section>
+
+  <section>
+    <h3>2. Record what was done</h3>
+    <select id="job"></select>
+    <textarea id="transcript" rows="4">Done at Mrs Khan's. Replaced a kitchen mixer tap and two braided hoses, took an hour and a half.</textarea>
+    <button id="send">Send note</button>
+  </section>
+
+  <section>
+    <h3>3. Review, invoice, pay</h3>
+    <div id="report">No report yet.</div>
+    <button id="approve" disabled>Approve</button>
+    <button id="invoice" disabled>Create invoice</button>
+    <button id="pay" disabled>Pay (simulated)</button>
+  </section>
+
+  <section>
+    <h3>Live events</h3>
+    <div id="events"></div>
+  </section>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let token, company, reportId, invoiceId;
+
+    function log(text) { $("events").textContent += text + "\n"; }
+
+    async function api(path, method = "GET", body) {
+      const headers = { "Content-Type": "application/json" };
+      if (token) headers.Authorization = "Bearer " + token;
+      if (company) headers["X-Company-ID"] = company;
+      const response = await fetch("/api/" + path, {
+        method, headers, body: body && JSON.stringify(body),
+      });
+      const data = await response.json();
+      if (!response.ok) { log("Error: " + JSON.stringify(data)); throw new Error(path); }
+      return data;
+    }
+
+    // textContent, never innerHTML: names and notes are user input.
+    function row(table, cells, className) {
+      const tr = table.insertRow();
+      tr.className = className || "";
+      for (const value of cells) tr.insertCell().textContent = value;
+    }
+
+    function render(title, lines, flags, footer) {
+      const table = document.createElement("table");
+      for (const line of lines) {
+        row(table, [line.description, line.quantity, line.unit_price ?? "not priced"]);
+      }
+      for (const flag of flags) row(table, [flag.message, "", ""], "flag");
+      $("report").replaceChildren(title, table, footer || "");
+    }
+
+    async function showReport(id) {
+      reportId = id;
+      const report = await api("reports/" + id + "/");
+      render("Report: " + report.status, report.lines, report.flags);
+      $("approve").disabled = report.status !== "needs_review";
+      $("invoice").disabled = report.status !== "approved";
+    }
+
+    async function listen() {
+      const { ticket } = await api("realtime/ticket/", "POST");
+      const scheme = location.protocol === "https:" ? "wss" : "ws";
+      const socket = new WebSocket(`${scheme}://${location.host}/ws/events/?ticket=${ticket}`);
+      socket.onmessage = async (message) => {
+        const { event, data } = JSON.parse(message.data);
+        log(event);
+        if (event === "report.ready") await showReport(data.id);
+      };
+      return new Promise((resolve) => { socket.onopen = resolve; });
+    }
+
+    $("login").onclick = async () => {
+      token = company = undefined;
+      const tokens = await api("auth/token/", "POST", {
+        email: $("email").value, password: $("password").value,
+      });
+      token = tokens.access;
+      company = (await api("auth/me/"))[0].company.id;
+      const jobs = (await api("jobs/")).results;
+      $("job").replaceChildren(...jobs.map((j) => new Option(j.title + " (" + j.status + ")", j.id)));
+      await listen();
+      log("Signed in");
+    };
+
+    $("send").onclick = () => api("voice-notes/", "POST", {
+      job: $("job").value, transcript: $("transcript").value,
+    });
+
+    $("approve").onclick = async () => {
+      await api(`reports/${reportId}/approve/`, "POST");
+      await showReport(reportId);
+    };
+
+    $("invoice").onclick = async () => {
+      const invoice = await api("invoices/", "POST", { report: reportId });
+      invoiceId = invoice.id;
+      render(`${invoice.number}: ${invoice.status}`, invoice.lines, [],
+             `Total with tax: ${invoice.total} ${invoice.currency}`);
+      $("invoice").disabled = true;
+      $("pay").disabled = invoice.status !== "open";
+    };
+
+    $("pay").onclick = async () => {
+      await api(`invoices/${invoiceId}/pay/`, "POST");
+      const invoice = await api(`invoices/${invoiceId}/simulate-payment/`, "POST");
+      render(`${invoice.number}: ${invoice.status}`, invoice.lines, [],
+             `Total with tax: ${invoice.total} ${invoice.currency}`);
+      $("pay").disabled = true;
+    };
+  </script>
+</body>
+</html>

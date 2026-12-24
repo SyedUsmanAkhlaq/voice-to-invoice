@@ -15,3 +15,4 @@ CELERY_TASK_ALWAYS_EAGER = True
 STT_MODEL = ""
 PAYMENT_PROVIDER = "fake"
 PAYMENT_WEBHOOK_SECRET = "whsec_test"
+CHANNEL_LAYERS = {"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}}

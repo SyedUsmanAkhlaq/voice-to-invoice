@@ -13,6 +13,7 @@ from django.utils import timezone
 
 from apps.billing.models import Invoice, Payment, WebhookEvent
 from apps.billing.money import minor_units
+from apps.realtime.events import publish
 
 logger = logging.getLogger(__name__)
 
@@ -136,4 +137,5 @@ def handle_event(event: dict) -> str:
         invoice.status = Invoice.Status.PAID
         invoice.paid_at = timezone.now()
         invoice.save(update_fields=["status", "paid_at", "updated_at"])
+        publish(invoice.company_id, "invoice.paid", {"id": invoice.pk}, office_only=True)
         return "paid"

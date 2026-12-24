@@ -7,6 +7,7 @@ from apps.accounts.models import Company
 from apps.billing.models import Invoice, InvoiceLine
 from apps.billing.money import to_cents
 from apps.jobs.models import Job
+from apps.realtime.events import publish
 from apps.voice.models import JobReport
 
 
@@ -20,6 +21,7 @@ def create_invoice(report_id) -> tuple[Invoice, bool]:
     if report.status != JobReport.Status.APPROVED:
         raise ValidationError("Only an approved report can be invoiced.")
 
+    Company.lock(report.company_id)
     job = Job.objects.select_for_update().get(pk=report.job_id)
     if job.status == Job.Status.CANCELLED:
         raise ValidationError("The job was cancelled.")
@@ -56,6 +58,7 @@ def create_invoice(report_id) -> tuple[Invoice, bool]:
     )
     job.status = Job.Status.INVOICED
     job.save(update_fields=["status"])
+    publish(company.pk, "invoice.created", {"id": invoice.pk}, office_only=True)
     return invoice, True
 
 
@@ -64,6 +67,7 @@ def void_invoice(invoice_id) -> Invoice:
     invoice = Invoice.objects.select_for_update().get(pk=invoice_id)
     if invoice.status != Invoice.Status.OPEN:
         raise ValidationError("Only an open invoice can be voided.")
+    Company.lock(invoice.company_id)
     invoice.status = Invoice.Status.VOID
     invoice.save(update_fields=["status", "updated_at"])
     job = Job.objects.select_for_update().get(pk=invoice.job_id)

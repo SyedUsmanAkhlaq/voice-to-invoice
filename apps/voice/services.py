@@ -8,6 +8,7 @@ from django.core.exceptions import ImproperlyConfigured
 from django.db import IntegrityError, transaction
 
 from apps.catalog.models import PriceItem
+from apps.realtime.events import publish
 from apps.voice.ai.checks import resolve_lines, run_checks
 from apps.voice.ai.providers import (
     ExtractionError,
@@ -117,6 +118,12 @@ def process_voice_note(voice_note_id, *, final_attempt: bool = True) -> JobRepor
             note.status = VoiceNote.Status.DONE
             note.error = ""
             note.save(update_fields=["status", "error", "updated_at"])
+            publish(
+                note.company_id,
+                "report.ready",
+                {"id": report.pk, "voice_note": note.pk, "job": note.job_id},
+                technician_id=note.job.assigned_to_id,
+            )
     except IntegrityError:
         # Another worker finished the same note first.
         return JobReport.objects.get(voice_note=note)
@@ -124,6 +131,15 @@ def process_voice_note(voice_note_id, *, final_attempt: bool = True) -> JobRepor
 
 
 def mark_failed(voice_note_id, message: str) -> None:
-    VoiceNote.objects.filter(pk=voice_note_id).exclude(status=VoiceNote.Status.DONE).update(
-        status=VoiceNote.Status.FAILED, error=message[:300]
+    note = VoiceNote.objects.select_related("job").filter(pk=voice_note_id).first()
+    if note is None or note.status == VoiceNote.Status.DONE:
+        return
+    note.status = VoiceNote.Status.FAILED
+    note.error = message[:300]
+    note.save(update_fields=["status", "error", "updated_at"])
+    publish(
+        note.company_id,
+        "voice_note.failed",
+        {"id": note.pk, "job": note.job_id},
+        technician_id=note.job.assigned_to_id,
     )

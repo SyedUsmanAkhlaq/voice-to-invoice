@@ -4,6 +4,7 @@ from apps.accounts.models import Membership, Role
 from apps.common.api import CompanyRelatedField, CompanyViewSet
 from apps.customers.models import Customer
 from apps.jobs.models import InvalidTransition, Job
+from apps.realtime.events import publish
 
 # Technicians work in the field: they can progress a job and add notes, nothing else.
 TECHNICIAN_EDITABLE = {"status", "notes"}
@@ -69,6 +70,17 @@ class JobViewSet(CompanyViewSet):
         office = {Role.OWNER, Role.DISPATCHER}
         # Technicians may PATCH (field-level rules above), never create or delete.
         return office | {Role.TECHNICIAN} if self.request.method == "PATCH" else office
+
+    def perform_create(self, serializer):
+        super().perform_create(serializer)
+        self._announce(serializer.instance)
+
+    def perform_update(self, serializer):
+        serializer.save()
+        self._announce(serializer.instance)
+
+    def _announce(self, job):
+        publish(job.company_id, "job.updated", {"id": job.pk}, technician_id=job.assigned_to_id)
 
     def get_queryset(self):
         queryset = super().get_queryset()

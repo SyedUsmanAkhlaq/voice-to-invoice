@@ -21,7 +21,7 @@ class RegisterView(views.APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "auth"
 
-    @extend_schema(request=RegisterSerializer)
+    @extend_schema(request=RegisterSerializer, responses={201: MembershipSerializer})
     def post(self, request):
         serializer = RegisterSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
