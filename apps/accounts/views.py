@@ -1,10 +1,11 @@
+from django.db import transaction
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics, permissions, response, status, views
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 
-from apps.accounts.models import Membership, Role
+from apps.accounts.models import Company, Membership, Role
 from apps.accounts.serializers import (
     AddMemberSerializer,
     CompanySerializer,
@@ -98,3 +99,10 @@ class MemberDetailView(generics.UpdateAPIView):
 
     def get_queryset(self):
         return Membership.objects.filter(company=self.request.membership.company)
+
+    @transaction.atomic
+    def update(self, request, *args, **kwargs):
+        # Without the lock, two owners could demote each other at the same moment
+        # and both pass the "is there another owner?" check.
+        Company.lock(request.membership.company_id)
+        return super().update(request, *args, **kwargs)

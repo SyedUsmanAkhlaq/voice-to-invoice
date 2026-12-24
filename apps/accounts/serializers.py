@@ -60,6 +60,10 @@ class AddMemberSerializer(serializers.Serializer):
     role = serializers.ChoiceField(choices=Role.choices)
     password = serializers.CharField(write_only=True, required=False)
 
+    def validate_password(self, value):
+        validate_password(value)  # must run here so a weak password is a 400, not a 500
+        return value
+
     @transaction.atomic
     def create(self, data):
         company = self.context["request"].membership.company
@@ -68,7 +72,6 @@ class AddMemberSerializer(serializers.Serializer):
             password = data.get("password")
             if not password:
                 raise serializers.ValidationError({"password": "Required for a new user."})
-            validate_password(password)
             user = User.objects.create_user(data["email"], password)
         # An existing user's password is never touched by another company's owner.
         membership, created = Membership.objects.get_or_create(

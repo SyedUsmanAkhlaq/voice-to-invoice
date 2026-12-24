@@ -51,3 +51,9 @@ def test_duplicate_sku_is_rejected(acme):
         "/api/price-items/", {"sku": "VALVE-HALF", "name": "Again", "unit_price": "1"}
     )
     assert response.status_code == 400
+
+
+def test_invoiced_job_cannot_be_deleted(acme):
+    acme.job.status = Job.Status.INVOICED
+    acme.job.save()
+    assert client_for(acme.owner).delete(f"/api/jobs/{acme.job.id}/").status_code == 400

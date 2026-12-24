@@ -137,6 +137,9 @@ class ReportLineSerializer(serializers.ModelSerializer):
         read_only_fields = ["kind"]
 
     def validate(self, attrs):
+        # PATCH makes nested fields optional too, but every replaced line needs one.
+        if "quantity" not in attrs:
+            raise serializers.ValidationError({"quantity": "This field is required."})
         if item := attrs.get("price_item"):
             # A price list item always carries the price list's price.
             attrs.update(description=item.name, kind=item.kind, unit_price=item.unit_price)

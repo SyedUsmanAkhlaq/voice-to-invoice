@@ -146,3 +146,15 @@ def test_technician_cannot_approve(acme, send):
     send(client_for(acme.tech), job=acme.job.id, transcript=NOTE)
     report = JobReport.objects.get()
     assert client_for(acme.tech).post(f"/api/reports/{report.id}/approve/").status_code == 403
+
+
+def test_edited_lines_must_have_a_quantity(acme, send):
+    send(client_for(acme.tech), job=acme.job.id, transcript=NOTE)
+    report = JobReport.objects.get()
+    response = client_for(acme.owner).patch(
+        f"/api/reports/{report.id}/",
+        {"lines": [{"price_item": str(acme.valve.id)}]},
+        format="json",
+    )
+    assert response.status_code == 400
+    assert report.lines.count() == 2  # nothing was thrown away

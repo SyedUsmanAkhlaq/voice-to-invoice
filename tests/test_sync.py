@@ -2,6 +2,7 @@ import uuid
 
 import pytest
 
+from apps.catalog.models import PriceItem
 from apps.customers.models import Customer
 from apps.jobs.models import Job
 from tests.conftest import client_for
@@ -102,3 +103,25 @@ def test_push_obeys_roles_and_company_boundaries(acme, rival):
     hijack = op("customer", "create", rival.customer.id, {"name": "mine now"})
     assert push(acme.owner, hijack)[0]["status"] == "rejected"
     assert Customer.objects.get(pk=rival.customer.pk).name == "Sarah Khan"
+
+
+def test_a_write_in_the_middle_of_a_pull_is_not_skipped(acme, monkeypatch):
+    since = pull(acme.owner)["next_since"]
+    acme.job.notes = "before"
+    acme.job.save()
+    real_filter = PriceItem.objects.filter
+
+    def filter_after_others_commit(*args, **kwargs):
+        # Customers have been read, jobs have not. Both change right now.
+        monkeypatch.setattr(PriceItem.objects, "filter", real_filter)
+        acme.customer.phone = "0300"
+        acme.customer.save()
+        acme.job.notes = "after"
+        acme.job.save()
+        return real_filter(*args, **kwargs)
+
+    monkeypatch.setattr(PriceItem.objects, "filter", filter_after_others_commit)
+    first = pull(acme.owner, since)
+    second = pull(acme.owner, first["next_since"])
+    assert [c["phone"] for c in first["customers"] + second["customers"]] == ["0300"]
+    assert second["jobs"][0]["notes"] == "after"

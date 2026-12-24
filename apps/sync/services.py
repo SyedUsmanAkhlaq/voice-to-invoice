@@ -30,9 +30,17 @@ def changes_since(membership, since: int, limit: int, context: dict) -> dict:
     One page of everything that changed after version `since`, oldest first. All
     tables share one counter, so a single number is enough to resume from.
     """
+    # The tables are read one after another, and writes can commit in between. Fix
+    # an upper bound first: everything up to it is already committed and visible.
+    # Without it, a later jobs query could move the cursor past a customer change
+    # that the earlier customers query ran too soon to see.
+    upper = Company.objects.values_list("sync_seq", flat=True).get(pk=membership.company_id)
+
     rows = []
     for name, (model, _) in PULL.items():
-        queryset = model.objects.filter(company=membership.company, version__gt=since)
+        queryset = model.objects.filter(
+            company=membership.company, version__gt=since, version__lte=upper
+        )
         if model is Job:
             queryset = queryset.select_related("customer")
         rows += [(row.version, name, row) for row in queryset.order_by("version")[: limit + 1]]

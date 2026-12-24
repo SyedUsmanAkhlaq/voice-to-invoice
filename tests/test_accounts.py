@@ -78,3 +78,12 @@ def test_last_owner_cannot_be_removed(acme):
 def test_deactivated_member_loses_access(acme):
     client_for(acme.owner).patch(f"/api/company/members/{acme.tech.id}/", {"is_active": False})
     assert client_for(acme.tech).get("/api/jobs/").status_code == 403
+
+
+def test_weak_password_for_a_new_member_is_a_validation_error(acme):
+    response = client_for(acme.owner).post(
+        "/api/company/members/",
+        {"email": "new@acme.test", "role": "technician", "password": "123"},
+    )
+    assert response.status_code == 400
+    assert "password" in response.json()

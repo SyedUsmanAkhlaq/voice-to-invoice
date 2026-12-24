@@ -71,6 +71,11 @@ class JobViewSet(CompanyViewSet):
         # Technicians may PATCH (field-level rules above), never create or delete.
         return office | {Role.TECHNICIAN} if self.request.method == "PATCH" else office
 
+    def perform_destroy(self, job):
+        if job.status == Job.Status.INVOICED:
+            raise serializers.ValidationError("An invoiced job cannot be deleted.")
+        super().perform_destroy(job)
+
     def perform_create(self, serializer):
         super().perform_create(serializer)
         self._announce(serializer.instance)
