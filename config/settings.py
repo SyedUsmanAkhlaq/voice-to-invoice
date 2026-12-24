@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "apps.catalog",
     "apps.jobs",
     "apps.voice",
+    "apps.billing",
 ]
 
 MIDDLEWARE = [
@@ -136,3 +137,8 @@ STT_BASE_URL = env("STT_BASE_URL") or LLM_BASE_URL
 STT_API_KEY = env("STT_API_KEY") or LLM_API_KEY
 STT_MODEL = env("STT_MODEL")
 MAX_AUDIO_BYTES = 10 * 1024 * 1024
+
+# Payments: "fake" needs no account, "stripe" creates real PaymentIntents.
+PAYMENT_PROVIDER = env("PAYMENT_PROVIDER", "fake")
+STRIPE_SECRET_KEY = env("STRIPE_SECRET_KEY")
+PAYMENT_WEBHOOK_SECRET = env("PAYMENT_WEBHOOK_SECRET")
